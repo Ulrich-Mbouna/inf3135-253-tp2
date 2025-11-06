@@ -1,5 +1,3 @@
-#!/usr/bin/env bats
-
 setup() {
   # executed before each test
   load 'bats-support/load'
