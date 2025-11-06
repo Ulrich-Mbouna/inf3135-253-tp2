@@ -14,6 +14,8 @@
 // The maximum length of a read line
 #define LINE_MAX_LENGTH 100
 
+// Default Capacity of the Timeseries
+# define DEFAULT_CAPACITY 10
 // Help functions
 // --------------
 
@@ -70,6 +72,8 @@ int timeseries_offset_index(const struct Timeseries* timeseries,
 void timeseries_add_observation(struct Timeseries* timeseries,
                                 int offset,
                                 int value) {
+  // Vérification de la capacité de la serie temporelle
+
   int idx = timeseries_offset_index(timeseries, offset);
   size_t i;
   if (idx == -1) {
@@ -130,6 +134,9 @@ void timeseries_set_last_datetime(struct Timeseries* timeseries) {
 
 void timeseries_initialize_from_stdin(struct Timeseries* timeseries) {
   timeseries->size = 0;
+  timeseries->capacity = DEFAULT_CAPACITY;
+  timeseries->offsets = malloc(DEFAULT_CAPACITY * sizeof(int));
+  timeseries->values = malloc(DEFAULT_CAPACITY * sizeof(int));
   timeseries_set_start_datetime_from_stdin(timeseries);
   timeseries_set_observations_from_stdin(timeseries);
   timeseries_set_last_datetime(timeseries);
@@ -138,6 +145,8 @@ void timeseries_initialize_from_stdin(struct Timeseries* timeseries) {
 void timeseries_delete(struct Timeseries* timeseries) {
   datetime_delete(&timeseries->start_datetime);
   datetime_delete(&timeseries->last_datetime);
+  free(timeseries->offsets);
+  free(timeseries->values);
 }
 
 int timeseries_min_value(const struct Timeseries* timeseries) {
@@ -174,7 +183,7 @@ void timeseries_print_stats(const struct Timeseries* timeseries) {
   else
     printf("Codomain: [%d, %d]\n", timeseries_min_value(timeseries),
                                    timeseries_max_value(timeseries));
-  printf("Size: %d\n", timeseries->size);
+  printf("Size: %zu\n", timeseries->size);
   printf("Duration: %d\n", timeseries_duration(timeseries));
   printf("Amplitude: %d\n", timeseries_amplitude(timeseries));
 }

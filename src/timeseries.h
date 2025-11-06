@@ -13,17 +13,20 @@
 // -----
 
 // A timeseries
-struct Timeseries {
+struct Timeseries
+{
   // The start datetime of the timeseries
   struct Datetime start_datetime;
   // The last datetime of the timeseries
   struct Datetime last_datetime;
   // The size of the timeseries
-  unsigned int size;
+  size_t size;
+  // The capacity of the timeseries
+  size_t capacity;
   // The offsets of the observations
-  int offsets[MAX_SIZE];
+  int *offsets;
   // The observed values
-  int values[MAX_SIZE];
+  int *values;
 };
 
 // Functions
@@ -31,15 +34,19 @@ struct Timeseries {
 
 /**
  * Initializes an empty timeseries
+ *
+ * Allocates dynamic memory for the offsets and values arrays with default capacity 10.
+ * @param timeseries  The timeseries to initialize
  */
-void timeseries_initialize_from_stdin(struct Timeseries* timeseries);
+void timeseries_initialize_from_stdin(struct Timeseries *timeseries);
 
 /**
  * Deletes a timeseries
  *
+ * Frees the dynamic memory allocated for the offsets and values arrays.
  * @param timeseries  The timeseries to delete
  */
-void timeseries_delete(struct Timeseries* timeseries);
+void timeseries_delete(struct Timeseries *timeseries);
 
 /**
  * Returns the minimum value of the timeseries
@@ -49,7 +56,7 @@ void timeseries_delete(struct Timeseries* timeseries);
  * @param timeseries  The queried timeseries
  * @return            The minimum value
  */
-int timeseries_min_value(const struct Timeseries* timeseries);
+int timeseries_min_value(const struct Timeseries *timeseries);
 
 /**
  * Returns the maximum value of the timeseries
@@ -59,7 +66,7 @@ int timeseries_min_value(const struct Timeseries* timeseries);
  * @param timeseries  The queried timeseries
  * @return            The maximum value
  */
-int timeseries_max_value(const struct Timeseries* timeseries);
+int timeseries_max_value(const struct Timeseries *timeseries);
 
 /**
  * Returns the duration in seconds of the timeseries
@@ -69,7 +76,7 @@ int timeseries_max_value(const struct Timeseries* timeseries);
  * @param timeseries  The queried timeseries
  * @return            The duration
  */
-unsigned int timeseries_duration(const struct Timeseries* timeseries);
+unsigned int timeseries_duration(const struct Timeseries *timeseries);
 
 /**
  * Returns the amplitude of the timeseries
@@ -79,20 +86,20 @@ unsigned int timeseries_duration(const struct Timeseries* timeseries);
  * @param timeseries  The queried timeseries
  * @return            The amplitude
  */
-unsigned int timeseries_amplitude(const struct Timeseries* timeseries);
+unsigned int timeseries_amplitude(const struct Timeseries *timeseries);
 
 /**
  * Prints the statistics of a timeseries to stdout
  *
  * @param timeseries  The timeseries to print
  */
-void timeseries_print_stats(const struct Timeseries* timeseries);
+void timeseries_print_stats(const struct Timeseries *timeseries);
 
 /**
  * Prints the observations of a timeseries to stdout
  *
  * @param timeseries  The timeseries to print
  */
-void timeseries_print_observations(const struct Timeseries* timeseries);
+void timeseries_print_observations(const struct Timeseries *timeseries);
 
 #endif
