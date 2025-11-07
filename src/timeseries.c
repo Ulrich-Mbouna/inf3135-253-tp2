@@ -16,6 +16,9 @@
 
 // Default Capacity of the Timeseries
 # define DEFAULT_CAPACITY 10
+#define OUT_OF_MEMORY_ERROR_MSG "error: out of memory (timeseries)"
+#define OUT_OFF_MEMORY_ERROR_CODE 3
+
 // Help functions
 // --------------
 
@@ -58,7 +61,48 @@ int timeseries_offset_index(const struct Timeseries* timeseries,
   }
   return -1;
 }
+/**
+ * Checks whether the timeseries has reached its current capacity.
+ *
+ * Compares `timeseries->size` with `timeseries->capacity` and indicates if
+ * no additional observations can be added without resizing.
+ *
+ * @param timeseries  The timeseries to check.
+ * @return            Non-zero (true) if the capacity is full; 0 (false) otherwise.
+ */
+int is_capacity_full(const struct Timeseries* timeseries)
+{
+  return timeseries->size == timeseries->capacity;
+}
 
+/**
+ * Reallocates a previously allocated memory block to hold `nmemb` elements
+ * of size `size` (in bytes), using `reallocarray`.
+ *
+ * On allocation failure (NULL pointer), prints `OUT_OF_MEMORY_ERROR_MSG` to
+ * standard error and immediately terminates the program with
+ * `OUT_OFF_MEMORY_ERROR_CODE`.
+ *
+ * Note: `reallocarray` checks for integer overflow in the multiplication
+ * `nmemb * size` before performing the allocation.
+ *
+ * @param ptr  Pointer to the memory block to resize (as used by
+ *                    `reallocarray`).
+ * @param nmemb       New number of elements to accommodate.
+ * @param size        Size, in bytes, of a single element.
+ * @return            A non-NULL pointer to the reallocated memory.
+ */
+void* reallocate_dynamic_memory(void* ptr, const size_t nmemb, const size_t size)
+{
+  void *new_ptr = realloc(ptr, nmemb * size);
+  if (new_ptr == NULL)
+  {
+    fprintf(stderr, OUT_OF_MEMORY_ERROR_MSG);
+    exit(OUT_OFF_MEMORY_ERROR_CODE);
+  }
+
+  return new_ptr;
+}
 /**
  * Adds an observation to a timeseries
  *
@@ -72,8 +116,16 @@ int timeseries_offset_index(const struct Timeseries* timeseries,
 void timeseries_add_observation(struct Timeseries* timeseries,
                                 int offset,
                                 int value) {
-  // Vérification de la capacité de la serie temporelle
-
+  if (is_capacity_full(timeseries))
+  {
+    int *ptr_offsets = timeseries->offsets;
+    int *ptr_values = timeseries->values;
+    size_t actual_capacity = timeseries->capacity;
+    timeseries->offsets = reallocate_dynamic_memory(ptr_offsets, 2 * actual_capacity,
+      sizeof(int) );
+    timeseries->values = reallocate_dynamic_memory(ptr_values, 2 * actual_capacity,
+      sizeof(int) );
+  }
   int idx = timeseries_offset_index(timeseries, offset);
   size_t i;
   if (idx == -1) {
@@ -131,12 +183,38 @@ void timeseries_set_last_datetime(struct Timeseries* timeseries) {
 
 // Functions
 // ---------
+/**
+ * Allocates dynamic memory for an array of `nmemb` elements of size `size`
+ * (in bytes), using `malloc(nmemb * size)`.
+ *
+ * On allocation failure (NULL pointer), prints `OUT_OF_MEMORY_ERROR_MSG` to
+ * standard error and immediately terminates the program with
+ * `OUT_OFF_MEMORY_ERROR_CODE`.
+ *
+ * Note: this function does not check for potential overflow of the
+ * multiplication `nmemb * size` before calling `malloc`.
+ *
+ * @param nmemb  Number of elements to allocate.
+ * @param size   Size, in bytes, of a single element.
+ * @return       A non-NULL pointer to the allocated memory.
+ */
+void* allocate_dynamic_memory(const size_t nmemb, const size_t size)
+{
+  void *ptr = malloc(nmemb * size);
+  if (ptr == NULL)
+  {
+    fprintf(stderr, OUT_OF_MEMORY_ERROR_MSG);
+    exit(OUT_OFF_MEMORY_ERROR_CODE);
+  }
+
+  return ptr;
+}
 
 void timeseries_initialize_from_stdin(struct Timeseries* timeseries) {
   timeseries->size = 0;
   timeseries->capacity = DEFAULT_CAPACITY;
-  timeseries->offsets = malloc(DEFAULT_CAPACITY * sizeof(int));
-  timeseries->values = malloc(DEFAULT_CAPACITY * sizeof(int));
+  timeseries->offsets = allocate_dynamic_memory(DEFAULT_CAPACITY, sizeof(int));
+  timeseries->values = allocate_dynamic_memory(DEFAULT_CAPACITY, sizeof(int));
   timeseries_set_start_datetime_from_stdin(timeseries);
   timeseries_set_observations_from_stdin(timeseries);
   timeseries_set_last_datetime(timeseries);
