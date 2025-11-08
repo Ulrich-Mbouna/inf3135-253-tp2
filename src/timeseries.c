@@ -22,13 +22,15 @@
  *
  * @param timeseries  The timeseries to set
  */
-void timeseries_set_start_datetime_from_stdin(struct Timeseries* timeseries) {
+void timeseries_set_start_datetime_from_stdin(struct Timeseries *timeseries)
+{
   char line[LINE_MAX_LENGTH];
   fgets(line, LINE_MAX_LENGTH, stdin);
   int y, m, d, h, min, s;
   if (sscanf(line, "%4d-%2d-%2dT%2d:%2d:%2d", &y, &m, &d, &h, &min, &s) == 6)
     datetime_initialize(&timeseries->start_datetime, y, m, d, h, min, s);
-  else {
+  else
+  {
     fprintf(stderr,
             "error: invalid datetime format (should be YYYY-mm-DDTHH:MM:SS)");
     exit(2);
@@ -44,10 +46,12 @@ void timeseries_set_start_datetime_from_stdin(struct Timeseries* timeseries) {
  * @param offset      The searched offset
  * @return            The index of the offset or -1
  */
-int timeseries_offset_index(const struct Timeseries* timeseries,
-                            int offset) {
+int timeseries_offset_index(const struct Timeseries *timeseries,
+                            int offset)
+{
   size_t i = 0;
-  while (i < timeseries->size) {
+  while (i < timeseries->size)
+  {
     if (offset == timeseries->offsets[i])
       return (int)i;
     else if (offset < timeseries->offsets[i])
@@ -67,20 +71,25 @@ int timeseries_offset_index(const struct Timeseries* timeseries,
  * @param offset      The offset of the observation
  * @param value       The value of the observation
  */
-void timeseries_add_observation(struct Timeseries* timeseries,
+void timeseries_add_observation(struct Timeseries *timeseries,
                                 int offset,
-                                int value) {
+                                int value)
+{
   int idx = timeseries_offset_index(timeseries, offset);
   size_t i;
-  if (idx == -1) {
+  if (idx == -1)
+  {
     i = timeseries->size;
-    while (i > 0 && offset < timeseries->offsets[i - 1]) {
+    while (i > 0 && offset < timeseries->offsets[i - 1])
+    {
       timeseries->offsets[i] = timeseries->offsets[i - 1];
       timeseries->values[i] = timeseries->values[i - 1];
       --i;
     }
     ++timeseries->size;
-  } else {
+  }
+  else
+  {
     i = (size_t)idx;
   }
   timeseries->offsets[i] = offset;
@@ -92,20 +101,27 @@ void timeseries_add_observation(struct Timeseries* timeseries,
  *
  * @param timeseries  The timeseries to set
  */
-void timeseries_set_observations_from_stdin(struct Timeseries* timeseries) {
+void timeseries_set_observations_from_stdin(struct Timeseries *timeseries)
+{
   char line[LINE_MAX_LENGTH];
-  while (fgets(line, LINE_MAX_LENGTH, stdin) != NULL) {
+  while (fgets(line, LINE_MAX_LENGTH, stdin) != NULL)
+  {
     line[strcspn(line, "\n")] = '\0';
     int offset, value;
     char trailing;
     int num_fields = sscanf(line, "%d %d%c", &offset, &value, &trailing);
-    if (num_fields != 2) {
+    if (num_fields != 2)
+    {
       fprintf(stderr, "error: invalid observation format (%s)", line);
       exit(2);
-    } else if (offset < 0) {
+    }
+    else if (offset < 0)
+    {
       fprintf(stderr, "error: invalid offset (%s)", line);
       exit(2);
-    } else {
+    }
+    else
+    {
       timeseries_add_observation(timeseries, offset, value);
     }
   }
@@ -116,56 +132,122 @@ void timeseries_set_observations_from_stdin(struct Timeseries* timeseries) {
  *
  * @param timeseries  The timeseries to set
  */
-void timeseries_set_last_datetime(struct Timeseries* timeseries) {
+void timeseries_set_last_datetime(struct Timeseries *timeseries)
+{
   int max_offset = 0;
   for (size_t i = 0; i < timeseries->size; ++i)
-    max_offset = timeseries->offsets[i] > max_offset ?
-      timeseries->offsets[i] : max_offset;
+    max_offset = timeseries->offsets[i] > max_offset
+                     ? timeseries->offsets[i]
+                     : max_offset;
   timeseries->last_datetime = datetime_copy(&timeseries->start_datetime);
   datetime_add_seconds(&timeseries->last_datetime, max_offset);
+}
+
+int compute_value_step(const struct Timeseries *timeseries,
+                       const int start)
+{
+  const int offset_a = timeseries->offsets[start];
+  const int value_a = timeseries->values[start];
+  const int offset_b = timeseries->offsets[start + 1];
+  const int value_b = timeseries->values[start + 1];
+  const int time_step = 1;
+  const double value_step = time_step * ((value_b - value_a) / (offset_b - offset_a));
+
+  return (int)value_step;
+}
+
+/**
+ * Generates interpolated observations between two existing observations.
+ *
+ * For the pair of observations at indices `start` and `start + 1`, this function
+ * inserts intermediate observations for each missing second after the first offset,
+ * with values progressing linearly using the provided per-second `value_step`.
+ *
+ * Assumptions:
+ * - `start` is a valid index such that `start + 1 < timeseries->size`.
+ * - `value_step` is the per-second increment between the two known values
+ *   (e.g., computed by `compute_value_step`).
+ * - Offsets are expressed in seconds and are strictly increasing.
+ *
+ * Side effects:
+ * - Calls `timeseries_add_observation` to insert the generated points into
+ *   `timeseries` in offset order.
+ *
+ * @param timeseries  The timeseries to update.
+ * @param start       Index of the first known observation in the pair.
+ * @param value_step  Linear increment per second for the value.
+ * @return            The number of observations generated and inserted.
+ */
+int generate_observations(struct Timeseries *timeseries, const int start,
+                          const int value_step)
+{
+  int first_offset = timeseries->offsets[start];
+  int first_value = timeseries->values[start];
+  int next_offset = timeseries->offsets[start + 1];
+  int nmemb = next_offset - first_offset -1;
+
+  for (int i = 1; i <= nmemb; ++i)
+  {
+    timeseries_add_observation(timeseries, first_offset + i,
+                               first_value + i * value_step);
+  }
+  return nmemb;
 }
 
 // Functions
 // ---------
 
-void timeseries_initialize_from_stdin(struct Timeseries* timeseries) {
+void print_empty_line(int n)
+{
+  for (int i = 0; i < n; i++)
+    printf("\n");
+}
+void timeseries_initialize_from_stdin(struct Timeseries *timeseries)
+{
   timeseries->size = 0;
   timeseries_set_start_datetime_from_stdin(timeseries);
   timeseries_set_observations_from_stdin(timeseries);
   timeseries_set_last_datetime(timeseries);
 }
 
-void timeseries_delete(struct Timeseries* timeseries) {
+void timeseries_delete(struct Timeseries *timeseries)
+{
   datetime_delete(&timeseries->start_datetime);
   datetime_delete(&timeseries->last_datetime);
 }
 
-int timeseries_min_value(const struct Timeseries* timeseries) {
+int timeseries_min_value(const struct Timeseries *timeseries)
+{
   int m = INT_MAX;
   for (size_t i = 0; i < timeseries->size; ++i)
     m = timeseries->values[i] < m ? timeseries->values[i] : m;
   return m;
 }
 
-int timeseries_max_value(const struct Timeseries* timeseries) {
+int timeseries_max_value(const struct Timeseries *timeseries)
+{
   int m = INT_MIN;
   for (size_t i = 0; i < timeseries->size; ++i)
     m = timeseries->values[i] > m ? timeseries->values[i] : m;
   return m;
 }
 
-unsigned int timeseries_duration(const struct Timeseries* timeseries) {
+unsigned int timeseries_duration(const struct Timeseries *timeseries)
+{
   return (unsigned int)datetime_diff(&timeseries->start_datetime,
                                      &timeseries->last_datetime);
 }
 
-unsigned int timeseries_amplitude(const struct Timeseries* timeseries) {
-  return timeseries->size == 0 ? 0
-    : (unsigned int)(timeseries_max_value(timeseries) -
-                     timeseries_min_value(timeseries));
+unsigned int timeseries_amplitude(const struct Timeseries *timeseries)
+{
+  return timeseries->size == 0
+             ? 0
+             : (unsigned int)(timeseries_max_value(timeseries) -
+                              timeseries_min_value(timeseries));
 }
 
-void timeseries_print_stats(const struct Timeseries* timeseries) {
+void timeseries_print_stats(const struct Timeseries *timeseries)
+{
   printf("Domain: [%s, %s]\n",
          datetime_to_rfc3339_string(&timeseries->start_datetime),
          datetime_to_rfc3339_string(&timeseries->last_datetime));
@@ -173,18 +255,35 @@ void timeseries_print_stats(const struct Timeseries* timeseries) {
     printf("Codomain: none\n");
   else
     printf("Codomain: [%d, %d]\n", timeseries_min_value(timeseries),
-                                   timeseries_max_value(timeseries));
+           timeseries_max_value(timeseries));
   printf("Size: %d\n", timeseries->size);
   printf("Duration: %d\n", timeseries_duration(timeseries));
   printf("Amplitude: %d\n", timeseries_amplitude(timeseries));
 }
 
-void timeseries_print_observations(const struct Timeseries* timeseries) {
-  for (size_t i = 0; i < timeseries->size; ++i) {
+void timeseries_print_observations(const struct Timeseries *timeseries)
+{
+  for (size_t i = 0; i < timeseries->size; ++i)
+  {
     struct Datetime datetime = datetime_copy(&timeseries->start_datetime);
     datetime_add_seconds(&datetime, timeseries->offsets[i]);
     printf("%s %d\n", datetime_to_rfc3339_string(&datetime),
-                      timeseries->values[i]);
+           timeseries->values[i]);
     datetime_delete(&datetime);
+  }
+}
+
+void timeseries_interpolate_values(struct Timeseries *timeseries)
+{
+  int value_step;
+  int nbr_obs_generated = 0;
+  int j = -1;
+
+  // Boucler sur les observations
+  for (size_t i = 0; i < timeseries->size - 1; ++i)
+  {
+    j += nbr_obs_generated + 1;
+    value_step = compute_value_step(timeseries, j);
+    nbr_obs_generated = generate_observations(timeseries, j, value_step);
   }
 }
