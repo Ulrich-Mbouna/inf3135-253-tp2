@@ -15,7 +15,8 @@ Afin de construire l'application, il faut avoir installé les éléments suivant
   facilitant la mise en place de tâches automatiques. Cet outil peut aussi être
   installé à l'aide d'un gestionnaire de paquets.
 
-L'application dépend aussi des éléments suivants, qui sont livrés dans le dépôt afin de faciliter l'installation:
+L'application dépend aussi des éléments suivants, qui sont livrés dans le dépôt afin de faciliter
+l'installation:
 
 * [Bats](https://github.com/bats-core/bats-core): une suite d'application
   facilitant la mise en place de tests unitaires shell. Il n'est pas nécessaire
@@ -37,7 +38,8 @@ $ make build
 Cette commande produit entre autres l'exécutable principal `tempo` dans le
 répertoire `bin`.
 
-Il est possible en tout temps de nettoyer les fichiers générés, incluant l'exécutable, à l'aide de la commande suivante:
+Il est possible en tout temps de nettoyer les fichiers générés, incluant l'exécutable, à l'aide de
+la commande suivante:
 
 ```sh
 $ make clean
@@ -213,3 +215,50 @@ Size: 6
 Duration: 172800
 Amplitude: 40
 ```
+
+## Gestion et efficacité de la mémoire
+
+Afin de gérer efficacement la mémoire, l'application `tempo` utilise des
+techniques d'allocation dynamique de la mémoire. Celles-ci sont détaillées dans
+les sections qui suivent. POur le faire, la structure de données principale
+utilisée pour représenter une série temporelle est la suivante:
+
+```c
+// A timeseries
+struct Timeseries {
+  // The start datetime of the timeseries
+  struct Datetime start_datetime;
+  // The last datetime of the timeseries
+  struct Datetime last_datetime;
+  // The size of the timeseries
+  unsigned int size;
+  // The capacity of the timeseries
+  unsigned int capacity;
+  // The offsets of the observations
+  int* offsets;
+  // The observed values
+  int* values;
+};
+```
+
+où `offsets` et `values` sont des tableaux dynamiques d'entiers qui seront alloués dynamiquement
+au fur et à mesure de la lecture des observations et des besoins, et libérés dynamiquement.
+
+### Allocation dynamique
+
+L'application `tempo` est conçue pour être efficace en termes de mémoire. En
+effet, elle utilise des structures de données dynamiques qui s'ajustent en
+fonction de la taille de la série temporelle lue. Ainsi, elle peut traiter des
+séries temporelles de grande taille sans gaspiller de mémoire.
+
+Par défaut, l'application a une capacité initiale de 10 observations pour chaque série temporelle.
+Lors de l'ajout d'une observation, on vérifie si la série temporelle a atteint sa capacité
+maximale (`capacity == size` ), si tel est le cas, on double la taille de son allocation mémoire
+pour pouvoir accueillir plus d'observations.
+
+### Libération de la mémoire
+
+L'application `tempo` libère toute la mémoire qu'elle a allouée dynamiquement
+avant de se terminer. Cela inclut la mémoire utilisée pour stocker les
+observations de la série temporelle ainsi que toute autre structure de données
+utilisée pendant l'exécution (`values, offsets`), ce qui permet d'éviter les fuites de mémoire.
