@@ -188,9 +188,6 @@ int generate_observations(struct Timeseries *timeseries, const int start,
 
   for (int i = 1; i <= nmemb; ++i)
   {
-    // print_empty_line(2);
-    // printf("Value  : %d\n",  value_step);
-    // printf("Value computed : %d\n", first_value + i * value_step);
     timeseries_add_observation(timeseries, first_offset + i,
                                first_value + i * value_step);
   }
