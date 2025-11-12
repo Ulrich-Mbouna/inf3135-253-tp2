@@ -5,6 +5,10 @@ setup() {
   PATH="$root_dir/bin:$PATH"
   examples_dir="$root_dir/examples"
 }
+@test "tempo interpolate with timeseries of size 1 works" {
+  run tempo interpolate < "$examples_dir/1.ts"
+  assert_output "2025-09-01T09:00:00 10"
+}
 
 @test "tempo interpolate with 3 observations returns 11 values" {
   run tempo interpolate <"$examples_dir/3_10s.ts"

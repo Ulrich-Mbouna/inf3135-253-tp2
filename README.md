@@ -15,7 +15,8 @@ Afin de construire l'application, il faut avoir installé les éléments suivant
   facilitant la mise en place de tâches automatiques. Cet outil peut aussi être
   installé à l'aide d'un gestionnaire de paquets.
 
-L'application dépend aussi des éléments suivants, qui sont livrés dans le dépôt afin de faciliter l'installation:
+L'application dépend aussi des éléments suivants, qui sont livrés dans le dépôt
+afin de faciliter l'installation:
 
 * [Bats](https://github.com/bats-core/bats-core): une suite d'application
   facilitant la mise en place de tests unitaires shell. Il n'est pas nécessaire
@@ -37,7 +38,8 @@ $ make build
 Cette commande produit entre autres l'exécutable principal `tempo` dans le
 répertoire `bin`.
 
-Il est possible en tout temps de nettoyer les fichiers générés, incluant l'exécutable, à l'aide de la commande suivante:
+Il est possible en tout temps de nettoyer les fichiers générés, incluant
+l'exécutable, à l'aide de la commande suivante:
 
 ```sh
 $ make clean
@@ -144,6 +146,10 @@ SUBCOMMAND is mandatory and must take one of the following values:
   describe: describes the timeseries
   help: shows this message
   show: list the observations of the timeseries
+  interpolate: list the observations of the timeseries and interpolate 
+  missing values between observations. By default, interpolation is linear
+  and time-weighted is set to 1; value-weighted is calculated between
+  observations.
 
 A timeseries is a text stream that must satisfy the following syntax:
 
@@ -213,3 +219,57 @@ Size: 6
 Duration: 172800
 Amplitude: 40
 ```
+
+## La sous-commande `interpolate`
+
+La sous-commande `interpolate` affiche la série temporelle sur la sortie
+standard dans le même format que la sous-commande `show`, mais en interpolant
+les
+valeurs manquantes entre les observations. Par défaut, l'interpolation est
+linéaire
+et le poids temporel est fixé à 1 ; le poids de la valeur est calculé entre
+deux observations consécutives.
+
+Par exemple, si on prend la série temporelle suivante (voir fichier
+[`examples/3_10s.ts`](examples/3_10s.ts)) :
+
+```
+2025-09-01T09:00:00
+0 10
+5 20
+10 15
+```
+
+Premièrement, on peut afficher la série temporelle sans interpolation:
+
+```
+$ bin/tempo show < examples/3_10s.ts
+2025-09-01T09:00:00 10
+2025-09-01T09:00:05 20
+2025-09-01T09:00:10 15
+```
+
+Ensuite on interpole linéairement les valeurs manquantes entre les observations
+`09:00:00` et `09:00:05`(en allant de `10` à `20`, par bonds de `2`), puis
+ensuite on interpole les valeurs entre `09:00:05` et `09:00:10`(en allant de
+`20` à `15`, par bonds de `-1`).
+
+On obtient alors ceci:
+
+```
+$ bin/tempo interpolate < examples/3_10s.ts
+2025-09-01T09:00:00 10
+2025-09-01T09:00:01 12
+2025-09-01T09:00:02 14
+2025-09-01T09:00:03 16
+2025-09-01T09:00:04 18
+2025-09-01T09:00:05 20
+2025-09-01T09:00:06 19
+2025-09-01T09:00:07 18
+2025-09-01T09:00:08 17
+2025-09-01T09:00:09 16
+2025-09-01T09:00:10 15
+```
+
+Si la série temporelle est vide ou ne contient qu'une seule observation, aucune
+interpolation n'est effectuée et la série temporelle est affichée telle quelle.
