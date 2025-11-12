@@ -138,7 +138,6 @@ void timeseries_set_last_datetime(struct Timeseries* timeseries) {
  *
  * @param timeseries  The timeseries containing the observations.
  * @param start       Index of the first known observation in the pair.
- * @param end
  * @return            The computed per-second value step for interpolation.
  */
 int compute_value_step(const struct Timeseries* timeseries, const int start) {
