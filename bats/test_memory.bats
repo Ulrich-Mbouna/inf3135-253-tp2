@@ -22,3 +22,10 @@ setup() {
 @test "tempo show runs without memory problem on nonempty timeseries" {
   $valgrind tempo show < "$examples_dir/6.ts"
 }
+@test "tempo interpolate runs without memory problem on nonempty timeseries" {
+  $valgrind tempo interpolate < "$examples_dir/3_10s.ts"
+}
+
+@test "tempo interpolate runs without memory problem on empty timeseries" {
+  $valgrind tempo interpolate <"$examples_dir/empty.ts"
+}

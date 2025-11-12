@@ -45,7 +45,7 @@ void timeseries_set_start_datetime_from_stdin(struct Timeseries* timeseries) {
  * @return            The index of the offset or -1
  */
 int timeseries_offset_index(const struct Timeseries* timeseries,
-                            int offset) {
+                            const int offset) {
   size_t i = 0;
   while (i < timeseries->size) {
     if (offset == timeseries->offsets[i])
@@ -67,10 +67,9 @@ int timeseries_offset_index(const struct Timeseries* timeseries,
  * @param offset      The offset of the observation
  * @param value       The value of the observation
  */
-void timeseries_add_observation(struct Timeseries* timeseries,
-                                int offset,
-                                int value) {
-  int idx = timeseries_offset_index(timeseries, offset);
+void timeseries_add_observation(struct Timeseries* timeseries, const int offset,
+                                const int value) {
+  const int idx = timeseries_offset_index(timeseries, offset);
   size_t i;
   if (idx == -1) {
     i = timeseries->size;
@@ -98,7 +97,7 @@ void timeseries_set_observations_from_stdin(struct Timeseries* timeseries) {
     line[strcspn(line, "\n")] = '\0';
     int offset, value;
     char trailing;
-    int num_fields = sscanf(line, "%d %d%c", &offset, &value, &trailing);
+    const int num_fields = sscanf(line, "%d %d%c", &offset, &value, &trailing);
     if (num_fields != 2) {
       fprintf(stderr, "error: invalid observation format (%s)", line);
       exit(2);
@@ -139,19 +138,17 @@ void timeseries_set_last_datetime(struct Timeseries* timeseries) {
  *
  * @param timeseries  The timeseries containing the observations.
  * @param start       Index of the first known observation in the pair.
+ * @param end
  * @return            The computed per-second value step for interpolation.
  */
-int compute_value_step(const struct Timeseries* timeseries,
-                       const int start) {
+int compute_value_step(const struct Timeseries* timeseries, const int start) {
+
   const int offset_a = timeseries->offsets[start];
   const int value_a = timeseries->values[start];
   const int offset_b = timeseries->offsets[start + 1];
   const int value_b = timeseries->values[start + 1];
-  const int time_step = 1;
-  const int value_step = time_step * ((value_b - value_a) /
-    (offset_b - offset_a));
 
-  return value_step;
+  return (value_b - value_a) / (offset_b - offset_a);
 }
 
 /**
@@ -179,10 +176,10 @@ int compute_value_step(const struct Timeseries* timeseries,
  */
 int generate_observations(struct Timeseries* timeseries, const int start,
                           const int value_step) {
-  int first_offset = timeseries->offsets[start];
-  int first_value = timeseries->values[start];
-  int next_offset = timeseries->offsets[start + 1];
-  int nmemb = next_offset - first_offset - 1;
+  const int first_offset = timeseries->offsets[start];
+  const int first_value = timeseries->values[start];
+  const int next_offset = timeseries->offsets[start + 1];
+  const int nmemb = next_offset - first_offset - 1;
 
   for (int i = 1; i <= nmemb; ++i) {
     timeseries_add_observation(timeseries, first_offset + i,
@@ -257,14 +254,17 @@ void timeseries_print_observations(const struct Timeseries* timeseries) {
 }
 
 void timeseries_interpolate_values(struct Timeseries* timeseries) {
-  int value_step;
+  int value_step = 0;
   int nbr_obs_generated = 0;
-  int j = -1;
+  int j = 0;
+  const unsigned int nbr_observations = timeseries->size;
 
-  // Boucler sur les observations
-  for (size_t i = 0; i < timeseries->size - 1; ++i) {
-    j += nbr_obs_generated + 1;
+  if (nbr_observations == 0) {
+    return;
+  }
+  for (size_t i = 1; i <= nbr_observations - 1; ++i) {
     value_step = compute_value_step(timeseries, j);
     nbr_obs_generated = generate_observations(timeseries, j, value_step);
+    j += nbr_obs_generated +1;
   }
 }
