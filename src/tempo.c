@@ -14,6 +14,10 @@ SUBCOMMAND is mandatory and must take one of the following values:\n\
   describe: describes the timeseries\n\
   help: shows this message\n\
   show: list the observations of the timeseries\n\
+  interpolate: list the observations of the timeseries and interpolate \n\
+  missing values between observations. By default, interpolation is linear\n\
+  and time-weighted is set to 1; value-weighted is calculated between\n\
+  observations.\n\
 \n\
 A timeseries is a text stream that must satisfy the following syntax:\n\
 \n\
@@ -38,7 +42,8 @@ A timeseries is a text stream that must satisfy the following syntax:\n\
 /**
  * Runs the 'describe' subcommand
  */
-void run_describe(void) {
+void run_describe(void)
+{
   struct Timeseries timeseries;
   timeseries_initialize_from_stdin(&timeseries);
   timeseries_print_stats(&timeseries);
@@ -48,7 +53,8 @@ void run_describe(void) {
 /**
  * Runs the 'show' subcommand
  */
-void run_show(void) {
+void run_show(void)
+{
   struct Timeseries timeseries;
   timeseries_initialize_from_stdin(&timeseries);
   timeseries_print_observations(&timeseries);
@@ -69,7 +75,8 @@ void run_interpolate(void)
  *
  * @param subcommand  The provided subcommand
  */
-void report_unrecognized_subcommand(const char* subcommand) {
+void report_unrecognized_subcommand(const char *subcommand)
+{
   fprintf(stderr, "error: unrecognized subcommand '%s'", subcommand);
   exit(1);
 }
@@ -84,9 +91,11 @@ void report_unrecognized_subcommand(const char* subcommand) {
  * @param argv  The arguments
  * @return      0 if usage is normal, 1 otherwise
  */
-int main(int argc, char *argv[]) {
-  if (argc >= 2) {
-    const char* subcommand = argv[1];
+int main(int argc, char *argv[])
+{
+  if (argc >= 2)
+  {
+    const char *subcommand = argv[1];
     if (strcmp(subcommand, "describe") == 0)
       run_describe();
     else if (strcmp(subcommand, "help") == 0)
