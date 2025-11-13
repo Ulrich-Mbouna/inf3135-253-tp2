@@ -116,6 +116,13 @@ void timeseries_print_observations(const struct Timeseries *timeseries);
  *   generated observations.
  *
  * @param timeseries  The timeseries to update in place.
+ * @param time_option The time step option string (e.g., "5s", "10m", "1h").
  */
-void timeseries_interpolate_values(struct Timeseries *timeseries);
+void timeseries_interpolate_values(struct Timeseries *timeseries, char* time_option);
+
+void report_unrecognized_subcommand_option(char *option);
+char* timeseries_get_time_option_value(int argc, char *args[]);
+void report_unrecognized_option_value(const char* value);
+
+int timeseries_compute_time_step(const char* time_option);
 #endif

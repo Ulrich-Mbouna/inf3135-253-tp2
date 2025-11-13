@@ -62,10 +62,10 @@ void run_show(void) {
 /**
  * Runs the 'interpolate' subcommand
  */
-void run_interpolate(void) {
+void run_interpolate(char* time_option) {
   struct Timeseries timeseries;
   timeseries_initialize_from_stdin(&timeseries);
-  timeseries_interpolate_values(&timeseries);
+  timeseries_interpolate_values(&timeseries, time_option);
   timeseries_print_observations(&timeseries);
   timeseries_delete(&timeseries);
 }
@@ -99,9 +99,10 @@ int main(int argc, char* argv[]) {
       printf(HELP);
     else if (strcmp(subcommand, "show") == 0)
       run_show();
-    else if (strcmp(subcommand, "interpolate") == 0)
-      run_interpolate();
-    else
+    else if (strcmp(subcommand, "interpolate") == 0) {
+      char* time_option = timeseries_get_time_option_value(argc, argv);
+      run_interpolate(time_option);
+    } else
       report_unrecognized_subcommand(subcommand);
     return 0;
   }
