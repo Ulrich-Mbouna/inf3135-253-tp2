@@ -251,7 +251,7 @@ void timeseries_print_observation(const struct Timeseries* timeseries,
 }
 
 void timeseries_print_observations(const struct Timeseries* timeseries,
-                                   const int time_step) {
+                                   const size_t time_step) {
   for (size_t i = 0; i < timeseries->size; i += time_step) {
     timeseries_print_observation(timeseries, i);
   }
@@ -259,7 +259,6 @@ void timeseries_print_observations(const struct Timeseries* timeseries,
 
 void timeseries_interpolate_values(struct Timeseries* timeseries) {
   int value_step = 0;
-  int time_step;
   int nbr_obs_generated = 0;
   int j = 0;
   const unsigned int nbr_observations = timeseries->size;
@@ -310,10 +309,10 @@ void report_unrecognized_option_value(const char* value) {
   exit(1);
 }
 
-int timeseries_compute_time_step(const char* time_option) {
-  int time_step = 1;
+size_t timeseries_compute_time_step(const char* time_option) {
+  size_t time_step = 1;
   char* time_step_unit;
-  const int time_step_value = (int)strtol(time_option, &time_step_unit, 10);
+  const size_t time_step_value = (size_t)strtol(time_option, &time_step_unit, 10);
   switch (*time_step_unit) {
   case 's':
     time_step = time_step_value;

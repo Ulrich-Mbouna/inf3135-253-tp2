@@ -65,9 +65,14 @@ void run_show(void) {
  */
 void run_interpolate(const char* time_option) {
   struct Timeseries timeseries;
+  size_t time_step;
   timeseries_initialize_from_stdin(&timeseries);
   timeseries_interpolate_values(&timeseries);
-  const int time_step = timeseries_compute_time_step(time_option);
+  if (time_option != NULL)
+    time_step = timeseries_compute_time_step(time_option);
+  else
+    time_step = 1;
+
   timeseries_print_observations(&timeseries, time_step);
   timeseries_delete(&timeseries);
 }
@@ -102,7 +107,7 @@ int main(int argc, char* argv[]) {
     else if (strcmp(subcommand, "show") == 0)
       run_show();
     else if (strcmp(subcommand, "interpolate") == 0) {
-      char* time_option = timeseries_get_time_option_value(argc, argv);
+      const char* time_option = timeseries_get_time_option_value(argc, argv);
       run_interpolate(time_option);
     } else
       report_unrecognized_subcommand(subcommand);

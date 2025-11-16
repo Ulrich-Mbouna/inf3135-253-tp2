@@ -95,7 +95,7 @@ void timeseries_print_stats(const struct Timeseries* timeseries);
  * @param time_step   The time step between printed observations
  */
 void timeseries_print_observations(const struct Timeseries* timeseries,
-                                   int time_step);
+                                   size_t time_step);
 
 /**
  * Interpolates missing per-second observations between consecutive points.
@@ -168,7 +168,7 @@ void report_unrecognized_option_value(const char* value);
  * @return             The computed time step in seconds
  * @exception         Exits the program if the option value is unrecognized
  */
-int timeseries_compute_time_step(const char* time_option);
+size_t timeseries_compute_time_step(const char* time_option);
 
 /**
  * Prints a single observation of a timeseries to stdout
