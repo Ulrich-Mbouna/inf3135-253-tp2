@@ -53,7 +53,148 @@ On peut aussi lancer la suite de tests Bats à l'aide de `make`:
 $ make test
 ```
 
-Un rapport Bats est alors affiché sur la sortie standard.
+Un rapport Bats est alors affiché sur la sortie standard. Le rapport est le suivant:
+
+```
+$ make -B test 
+make build -C src
+make[1] : on entre dans le répertoire « /home/mbou23309701/Documents/INF3135/TPs/TP2/inf3135-253-tp2/src »
+gcc -std=c11 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wformat=2 -Wcast-qual -Wpointer-arith -Wstrict-prototypes -Wlogical-op -Wduplicated-cond -Wduplicated-branches -Wnull-dereference -Wjump-misses-init -fanalyzer -c -o tempo.o tempo.c
+gcc -std=c11 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wformat=2 -Wcast-qual -Wpointer-arith -Wstrict-prototypes -Wlogical-op -Wduplicated-cond -Wduplicated-branches -Wnull-dereference -Wjump-misses-init -fanalyzer -c -o datetime.o datetime.c
+gcc -std=c11 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wformat=2 -Wcast-qual -Wpointer-arith -Wstrict-prototypes -Wlogical-op -Wduplicated-cond -Wduplicated-branches -Wnull-dereference -Wjump-misses-init -fanalyzer -c -o timeseries.o timeseries.c
+gcc -std=c11 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wformat=2 -Wcast-qual -Wpointer-arith -Wstrict-prototypes -Wlogical-op -Wduplicated-cond -Wduplicated-branches -Wnull-dereference -Wjump-misses-init -fanalyzer -c -o utils.o utils.c
+gcc -std=c11 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wformat=2 -Wcast-qual -Wpointer-arith -Wstrict-prototypes -Wlogical-op -Wduplicated-cond -Wduplicated-branches -Wnull-dereference -Wjump-misses-init -fanalyzer -o tempo tempo.o datetime.o timeseries.o utils.o
+make[1] : on quitte le répertoire « /home/mbou23309701/Documents/INF3135/TPs/TP2/inf3135-253-tp2/src »
+mkdir -p bin
+cp src/tempo bin/tempo
+make test -C bats
+make[1] : on entre dans le répertoire « /home/mbou23309701/Documents/INF3135/TPs/TP2/inf3135-253-tp2/bats »
+bats-core/bin/bats test_tempo.bats
+test_tempo.bats
+ ✓ tempo help shows the help
+ ✓ tempo help describes a valid timeseries text stream
+ ✓ tempo help mentions the describe subcommand
+ ✓ tempo help mentions the help subcommand
+ ✓ tempo help mentions the show subcommand
+ ✓ tempo without subcommand returns an error
+ ✓ tempo with unrecognized subcommand returns an error
+
+7 tests, 0 failures
+
+bats-core/bin/bats test_input.bats
+test_input.bats
+ ✓ tempo show with datetime missing the character T returns an error
+ ✓ tempo show with wrong character in date returns an error
+ ✓ tempo show with wrong character in time returns an error
+ ✓ tempo show with wrong day returns an error
+ ✓ tempo show with another wrong day returns an error
+ ✓ tempo show with wrong month returns an error
+ ✓ tempo show with wrong year returns an error
+ ✓ tempo show with empty observation line returns an error
+ ✓ tempo show with wrong character in observation returns an error
+ ✓ tempo show with wrong offset format returns an error
+ ✓ tempo show with wrong value format returns an error
+ ✓ tempo show with negative offset format returns an error
+
+12 tests, 0 failures
+
+bats-core/bin/bats test_describe.bats
+test_describe.bats
+ ✓ tempo describe with empty timeseries displays the domain
+ ✓ tempo describe with timeseries of size 1 displays the domain
+ ✓ tempo describe with chronological timeseries of size 2 displays the domain
+ ✓ tempo describe with antichronological timeseries of size 2 displays the domain
+ ✓ tempo describe with timeseries with repeated offsets displays the domain
+ ✓ tempo describe with empty timeseries displays the codomain
+ ✓ tempo describe with timeseries of size 1 displays the codomain
+ ✓ tempo describe with chronological timeseries of size 2 displays the codomain
+ ✓ tempo describe with antichronological timeseries of size 2 displays the codomain
+ ✓ tempo describe with timeseries with repeated offsets displays the codomain
+ ✓ tempo describe with empty timeseries displays the size
+ ✓ tempo describe with timeseries of size 1 displays the size
+ ✓ tempo describe with chronological timeseries of size 2 displays the size
+ ✓ tempo describe with antichronological timeseries of size 2 displays the size
+ ✓ tempo describe with timeseries with repeated offsets displays the size
+ ✓ tempo describe with empty timeseries displays the duration
+ ✓ tempo describe with timeseries of size 1 displays the duration
+ ✓ tempo describe with chronological timeseries of size 2 displays the duration
+ ✓ tempo describe with antichronological timeseries of size 2 displays the duration
+ ✓ tempo describe with timeseries with repeated offsets displays the duration
+ ✓ tempo describe with empty timeseries displays the amplitude
+ ✓ tempo describe with timeseries of size 1 displays the amplitude
+ ✓ tempo describe with chronological timeseries of size 2 displays the amplitude
+ ✓ tempo describe with antichronological timeseries of size 2 displays the amplitude
+ ✓ tempo describe with timeseries with repeated offsets displays the amplitude
+
+25 tests, 0 failures
+
+bats-core/bin/bats test_show.bats
+test_show.bats
+ ✓ tempo show with empty timeseries works
+ ✓ tempo show with timeseries of size 1 works
+ ✓ tempo show with timeseries of size 1 with spaces works
+ ✓ tempo show with chronological timeseries of size 2 works
+ ✓ tempo show with antichronological timeseries of size 2 works
+ ✓ tempo show with timeseries with repeated offsets works
+ ✓ tempo show with timeseries with multiple repeated offsets works
+ ✓ tempo show with year-changing timeseries works
+ ✓ tempo show with month-changing timeseries works
+ ✓ tempo show with day-changing timeseries works
+ ✓ tempo show with hour-changing timeseries works
+ ✓ tempo show with minute-changing timeseries works
+
+12 tests, 0 failures
+
+bats-core/bin/bats test_memory.bats
+test_memory.bats
+ ✓ tempo describe runs without memory problem
+ ✓ tempo help runs without memory problem
+ ✓ tempo show runs without memory problem on empty timeseries
+ ✓ tempo show runs without memory problem on nonempty timeseries
+ ✓ tempo interpolate runs without memory problem on nonempty timeseries
+ ✓ tempo interpolate runs without memory problem on empty timeseries
+
+6 tests, 0 failures
+
+bats-core/bin/bats test_interpolate.bats
+test_interpolate.bats
+ ✓ tempo interpolate with timeseries of size 1 works
+ ✓ tempo interpolate with 3 observations returns 11 values
+ ✓ tempo interpolate with no gaps works
+ ✓ tempo interpolate with linear increase works
+ ✓ tempo interpolate with linear decrease works
+ ✓ tempo interpolate with non-integer positive step works
+ ✓ tempo interpolate with non-integer negative step work
+ ✓ tempo interpolate with zero step plateau then jump at end
+ ✓ tempo interpolate with mixed segments up/flat/down/zero-step works
+ ✓ tempo interpolate with unordered input offsets works
+ ✓ tempo interpolate with duplicate offsets -> last value wins
+ ✓ tempo interpolate with negative values and sign flip
+ ✓ tempo interpolate with large gap under MAX_SIZE capacity
+ ✓ tempo interpolate with invalid observation format exit 2
+ ✓ tempo interpolate with negative offset exit with code 2
+ ✓ tempo interpolate with invalid datetime exit with code 2
+
+16 tests, 0 failures
+
+bats-core/bin/bats test_interpolate_with_option.bats
+test_interpolate_with_option.bats
+ ✓ test interpolate with option -s 2s works
+ ✓ test interpolate with larger time step returns reference observation
+ ✓ test interpolate with invalid time step exits with error
+ ✓ test interpolate with zero time step exits with error
+ ✓ test interpolate with negative time step exits with error
+ ✓ test interpolate with option -s 1m works
+ ✓ test interpolate with option --step 1m works
+ ✓ test interpolate with option -s 10s works
+ ✓ test interpolate without option uses default step 1s
+ ✓ test interpolate with bad option exits with error
+ ✓ test interpolate without integer in time step -s s exits with error
+ ✓ test interpolate without unit in time step -s 10 exits with error
+ ✓ test interpolate with option --step 2s works
+
+13 tests, 0 failures
+```
 
 ## Mise en contexte
 
@@ -273,3 +414,147 @@ $ bin/tempo interpolate < examples/3_10s.ts
 
 Si la série temporelle est vide ou ne contient qu'une seule observation, aucune
 interpolation n'est effectuée et la série temporelle est affichée telle quelle.
+
+### Options de la sous-commande `interpolate`
+
+Il est possible de spécifier des options à la sous-commande `interpolate` afin
+de modifier son comportement et la façon dont l'interpolation est effectuée.
+Actuellement, une seule option est supportée pour définir le pas de temps entre
+les observations interpolées.
+Les options acceptées sont `--step TIME_OPTION` ou `-s TIME_OPTION`, où
+`TIME_OPTION` est une chaîne de caractères formée par un entier suivi d'une
+unité `N[smh]`, où l'entier N est un entier strictement positif et l'unité est `s`
+pour secondes, `m` pour minutes ou `h` pour heures. Par exemple, `10s` signifie
+un pas de temps de 10 secondes, `5m` signifie un pas de temps de 5 minutes et `
+2h` signifie un pas de temps de 2 heures.
+
+Par exemple, si on prend la série temporelle suivante (voir fichier
+[`examples/3_10s.ts`](examples/3_10s.ts)) :
+
+``` 
+2025-09-01T09:00:00
+0 10
+5 20
+10 15
+```
+
+On peut interpoler les valeurs manquantes entre les observations avec un pas de
+temps de 2 secondes comme suit :
+
+```
+$ bin/tempo interpolate --step 2s < examples/3_10s.ts
+2025-09-01T09:00:00 10
+2025-09-01T09:00:02 14
+2025-09-01T09:00:04 18
+2025-09-01T09:00:05 20
+2025-09-01T09:00:07 18
+2025-09-01T09:00:09 16
+2025-09-01T09:00:10 15
+```
+#### Gestion des erreurs
+Si une option non reconnue est fournie à la sous-commande `interpolate`, un
+message d'erreur est affiché sur la sortie d'erreur standard (`stderr`) et le
+programme se termine avec un code de sortie non nul. On peut illustrer ceci en
+fournissant une option invalide, comme suit:
+
+- Options non reconnue
+```
+$ bin/tempo interpolate --unknown-option 10s < examples/3_10s.ts
+error: unrecognized subcommand option '--unknown-option'
+$ echo $?
+1
+```
+- Valeur de l'option manquante
+```
+$ bin/tempo interpolate --step < examples/3_10s.ts
+error: error: unrecognized option value ' ' for -s/--step
+$ echo $?
+1
+```
+- Valeur de l'option invalide
+```
+$ bin/tempo interpolate --step 0x10 < examples/3_10s.ts
+error: error: unrecognized option value '0x10' for -s/--step
+$ echo $?
+1
+```
+- Valeur de l'option avec unité invalide
+```
+$ bin/tempo interpolate --step 10x < examples/3_10s.ts
+error: error: unrecognized option value '10x' for -s/--step
+$ echo $?
+1
+```
+- Valeur de l'option avec entier négatif
+```
+$ bin/tempo interpolate --step -5s < examples/3_10s.ts
+error: error: unrecognized option value '-5s' for -s/--step
+$ echo $?
+1
+``` 
+- Valeur de l'option avec entier nul
+```
+$ bin/tempo interpolate --step 0s < examples/3_10s.ts
+error: error: unrecognized option value '0s' for -s/--step
+$ echo $?
+1
+```
+- Valeur de l'option avec partie entière manquante
+```
+$ bin/tempo interpolate --step s < examples/3_10s.ts
+error: error: unrecognized option value 's' for -s/--step
+$ echo $?
+1
+```
+- Valeur de l'option avec partie unité manquante
+```
+$ bin/tempo interpolate --step 10 < examples/3_10s.ts
+error: error: unrecognized option value '10' for -s/--step
+$ echo $?
+1
+``` 
+## Auteur
+Mbouna Songwa Ulrich Stanislas (MBOU23309701)
+
+## Dépendances de l'application
+
+Pour la réalisation et le bon fonctionnement de ce projet, les dépendances
+suivantes ont été utilisées :
+
+- **GCC (GNU Compiler Collection)** : Un compilateur C utilisé pour compiler
+  le code source du projet. [Lien officiel](https://gcc.gnu.org/)
+- **Make** : Un outil d'automatisation de la compilation qui utilise le
+  fichier `Makefile` pour gérer le processus de construction du projet.
+  [Lien officiel](https://www.gnu.org/software/make/)
+- **Bats (Bash Automated Testing System)** : Un framework de test pour
+  Bash qui permet d'écrire et d'exécuter des tests automatisés pour le
+  programme. [Lien officiel](https://github.com/bats-core/bats-core)
+
+## Références
+
+Dans l'optique de se documenter sur certaines structures de donnée et leurs
+spécifications, les références suivantes ont été utilisées :
+
+- [The C Programming Language - Brian W. Kernighan and Dennis M. Ritchie](https://www.amazon.com/C-Programming-Language-2nd/dp/0131103628)
+- [C Standard Library - cplusplus.com](http://www.cplusplus.com/reference/clibrary/)
+- [C Programming - GeeksforGeeks](https://www.geeksforgeeks.org/c-programming-language/)
+- [C Programming Language - Tutorialspoint](https://www.tutorialspoint.com/cprogramming/index.htm)
+- [ChatGPT - OpenAI](https://chat.openai.com/) Pour des questions spécifiques
+  sur la syntaxe du langage C et des exemples d'utilisation.
+
+## État du projet
+
+Indiquez toutes les tâches qui ont été complétés en insérant un `X` entre les
+crochets. Si une tâche n'a pas été complétée, expliquez pourquoi.
+
+* [x] Le nom du dépôt GitLab est exactement `inf3135-253-tp2`
+* [x] L'URL du dépôt GitLab est exactement (remplacer `utilisateur` par votre
+  nom identifiant GitLab)
+  `https://gitlab.info.uqam.ca/utilisateur/inf3135-253-tp2`
+* [x] Les utilisateurs `blondin_al` et `guite-vinet.julien` ont accès au projet
+  en mode *Maintainer*
+* [x] Le dépôt GitLab est un *fork* du gabarit fourni
+* [x] Le dépôt GitLab est privé
+* [x] Le dépôt contient au moins un fichier `.gitignore`
+* [x] Les sections incomplètes de ce fichier (`README.md`) ont été complétées
+* [x] Toutes les fonctions du fichier `tempo.c` sont documentées (*docstring*)

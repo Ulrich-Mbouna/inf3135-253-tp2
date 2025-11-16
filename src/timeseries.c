@@ -301,14 +301,17 @@ char* timeseries_get_time_option_value(const int argc, char* argv[]) {
       default:
         nbr_arguments = 0;
       }
-  if (nbr_arguments != 1)
+  if (nbr_arguments == 0 && time_step == 1)
+    report_unrecognized_option_value(" ");
+  else if (nbr_arguments != 1)
     report_unrecognized_subcommand_option(option);
   free(option);
   return *arguments;
 }
 
 void report_unrecognized_option_value(const char* value) {
-  fprintf(stderr, "error: unrecognized option value '%s' for -s/--step\n", value);
+  fprintf(stderr, "error: unrecognized option value '%s' for -s/--step\n",
+          value);
   exit(1);
 }
 
@@ -316,7 +319,7 @@ size_t timeseries_compute_time_step(const char* time_option) {
   size_t time_step = 1;
   char* time_step_unit;
   const long int time_step_value = strtol(time_option, &time_step_unit,
-                                                10);
+                                          10);
   if (time_step_value <= 0)
     report_unrecognized_option_value(time_option);
 
@@ -335,10 +338,4 @@ size_t timeseries_compute_time_step(const char* time_option) {
   }
 
   return time_step;
-}
-
-void print_empty_line(int n) {
-  for (int i = 0; i < n; i++) {
-    printf("\n");
-  }
 }

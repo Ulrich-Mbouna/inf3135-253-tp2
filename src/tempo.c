@@ -34,7 +34,14 @@ A timeseries is a text stream that must satisfy the following syntax:\n\
        OFFSET VALUE\n\
      where OFFSET is a positive integer indicating the number of seconds offset\n\
                   with respect to the reference datetime and\n\
-           VALUE is an integer\n"
+           VALUE is an integer\n\
+\n\
+It's possible to pass options to the 'interpolate' subcommand in order to control the time step :\n\
+  -s, --step TIME_OPTION : sets the time step for printing observations after\n\
+    interpolation. TIME_OPTION must be a string formed by an integer followed\n\
+    by a unit N[smh], where the unit N is a strict positive integer and the unit is 's' for seconds, \n\
+    'm' for minutes or 'h' forhours. For example, '10s' means a time step of 10 seconds, '5m' means a\n\
+    time step of 5 minutes and '2h' means a time step of 2 hours.\n"
 
 #define DEFAULT_TIME_STEP 1
 // Help functions
