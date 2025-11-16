@@ -72,7 +72,6 @@ void run_interpolate(const char* time_option) {
     time_step = timeseries_compute_time_step(time_option);
   else
     time_step = 1;
-
   timeseries_print_observations(&timeseries, time_step);
   timeseries_delete(&timeseries);
 }

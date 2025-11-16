@@ -282,18 +282,24 @@ char* timeseries_get_time_option_value(const int argc, char* argv[]) {
   int nbr_arguments = argc - 1;
   char** arguments = argv;
   char* option = strdup(*++arguments);
+  int time_step = 0;
   char c;
   if (nbr_arguments - 1 <= 0) {
     free(option);
     return NULL;
   }
   while (--nbr_arguments > 0 && (*++arguments)[0] == '-')
-    while ((c = *++arguments[0]))
+    while (((c = *++arguments[0])) && !time_step)
       switch (c) {
       case '-':
+
         if (strcmp(*arguments, "-step") != 0)
           report_unrecognized_subcommand_option(option);
+        else
+          time_step = 1;
+        break;
       case 's':
+        time_step = 1;
         break;
       default:
         nbr_arguments = 0;
@@ -312,7 +318,8 @@ void report_unrecognized_option_value(const char* value) {
 size_t timeseries_compute_time_step(const char* time_option) {
   size_t time_step = 1;
   char* time_step_unit;
-  const size_t time_step_value = (size_t)strtol(time_option, &time_step_unit, 10);
+  const size_t time_step_value = (size_t)strtol(time_option, &time_step_unit,
+                                                10);
   switch (*time_step_unit) {
   case 's':
     time_step = time_step_value;
@@ -327,4 +334,10 @@ size_t timeseries_compute_time_step(const char* time_option) {
     report_unrecognized_option_value(time_option);
   }
   return time_step;
+}
+
+void print_empty_line(int n) {
+  for (int i = 0; i < n; i++) {
+    printf("\n");
+  }
 }
