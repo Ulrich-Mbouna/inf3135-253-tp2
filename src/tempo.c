@@ -36,6 +36,7 @@ A timeseries is a text stream that must satisfy the following syntax:\n\
                   with respect to the reference datetime and\n\
            VALUE is an integer\n"
 
+#define DEFAULT_TIME_STEP 1
 // Help functions
 // --------------
 
@@ -55,18 +56,19 @@ void run_describe(void) {
 void run_show(void) {
   struct Timeseries timeseries;
   timeseries_initialize_from_stdin(&timeseries);
-  timeseries_print_observations(&timeseries);
+  timeseries_print_observations(&timeseries, DEFAULT_TIME_STEP);
   timeseries_delete(&timeseries);
 }
 
 /**
  * Runs the 'interpolate' subcommand
  */
-void run_interpolate(char* time_option) {
+void run_interpolate(const char* time_option) {
   struct Timeseries timeseries;
   timeseries_initialize_from_stdin(&timeseries);
-  timeseries_interpolate_values(&timeseries, time_option);
-  timeseries_print_observations(&timeseries);
+  timeseries_interpolate_values(&timeseries);
+  const int time_step = timeseries_compute_time_step(time_option);
+  timeseries_print_observations(&timeseries, time_step);
   timeseries_delete(&timeseries);
 }
 

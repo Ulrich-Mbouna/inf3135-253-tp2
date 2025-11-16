@@ -140,13 +140,13 @@ void timeseries_set_last_datetime(struct Timeseries* timeseries) {
  * @param start       Index of the first known observation in the pair.
  * @return            The computed per-second value step for interpolation.
  */
-int compute_value_step(const struct Timeseries* timeseries, const int start, const int time_step) {
+int compute_value_step(const struct Timeseries* timeseries, const int start) {
   const int offset_a = timeseries->offsets[start];
   const int value_a = timeseries->values[start];
   const int offset_b = timeseries->offsets[start + 1];
   const int value_b = timeseries->values[start + 1];
 
-  return time_step * (value_b - value_a) / (offset_b - offset_a);
+  return (value_b - value_a) / (offset_b - offset_a);
 }
 
 /**
@@ -170,18 +170,17 @@ int compute_value_step(const struct Timeseries* timeseries, const int start, con
  * @param timeseries  The timeseries to update.
  * @param start       Index of the first known observation in the pair.
  * @param value_step  Linear increment per second for the value.
- * @param time_step  The time step between generated observations.
  * @return            The number of observations generated and inserted.
  */
 int generate_observations(struct Timeseries* timeseries, const int start,
-                          const int value_step, const int time_step) {
+                          const int value_step) {
   const int first_offset = timeseries->offsets[start];
   const int first_value = timeseries->values[start];
   const int next_offset = timeseries->offsets[start + 1];
-  const int nmemb = (next_offset - first_offset - 1)/time_step;
+  const int nmemb = next_offset - first_offset - 1;
 
   for (int i = 1; i <= nmemb; ++i) {
-    timeseries_add_observation(timeseries, first_offset + i * time_step,
+    timeseries_add_observation(timeseries, first_offset + i,
                                first_value + i * value_step);
   }
   return nmemb;
@@ -242,18 +241,23 @@ void timeseries_print_stats(const struct Timeseries* timeseries) {
   printf("Amplitude: %d\n", timeseries_amplitude(timeseries));
 }
 
-void timeseries_print_observations(const struct Timeseries* timeseries) {
-  for (size_t i = 0; i < timeseries->size; ++i) {
-    struct Datetime datetime = datetime_copy(&timeseries->start_datetime);
-    datetime_add_seconds(&datetime, timeseries->offsets[i]);
-    printf("%s %d\n", datetime_to_rfc3339_string(&datetime),
-           timeseries->values[i]);
-    datetime_delete(&datetime);
+void timeseries_print_observation(const struct Timeseries* timeseries,
+                                  const size_t i) {
+  struct Datetime datetime = datetime_copy(&timeseries->start_datetime);
+  datetime_add_seconds(&datetime, timeseries->offsets[i]);
+  printf("%s %d\n", datetime_to_rfc3339_string(&datetime),
+         timeseries->values[i]);
+  datetime_delete(&datetime);
+}
+
+void timeseries_print_observations(const struct Timeseries* timeseries,
+                                   const int time_step) {
+  for (size_t i = 0; i < timeseries->size; i += time_step) {
+    timeseries_print_observation(timeseries, i);
   }
 }
 
-void timeseries_interpolate_values(struct Timeseries* timeseries,
-                                   char* time_option) {
+void timeseries_interpolate_values(struct Timeseries* timeseries) {
   int value_step = 0;
   int time_step;
   int nbr_obs_generated = 0;
@@ -261,16 +265,10 @@ void timeseries_interpolate_values(struct Timeseries* timeseries,
   const unsigned int nbr_observations = timeseries->size;
   if (nbr_observations == 0)
     return;
-  if (time_option != NULL)
-    time_step = timeseries_compute_time_step(time_option);
-  else {
-    time_step = 1;
-  }
 
   for (size_t i = 1; i <= nbr_observations - 1; ++i) {
-    value_step = compute_value_step(timeseries, j, time_step);
-    nbr_obs_generated = generate_observations(timeseries, j, value_step,
-                                              time_step);
+    value_step = compute_value_step(timeseries, j);
+    nbr_obs_generated = generate_observations(timeseries, j, value_step);
     j += nbr_obs_generated + 1;
   }
 }
@@ -286,7 +284,7 @@ char* timeseries_get_time_option_value(const int argc, char* argv[]) {
   char** arguments = argv;
   char* option = strdup(*++arguments);
   char c;
-  if (nbr_arguments - 1  <= 0) {
+  if (nbr_arguments - 1 <= 0) {
     free(option);
     return NULL;
   }
@@ -317,21 +315,17 @@ int timeseries_compute_time_step(const char* time_option) {
   char* time_step_unit;
   const int time_step_value = (int)strtol(time_option, &time_step_unit, 10);
   switch (*time_step_unit) {
-  case 's': {
+  case 's':
     time_step = time_step_value;
     break;
-  }
-  case 'm': {
+  case 'm':
     time_step = time_step_value * 60;
     break;
-  }
-  case 'h': {
+  case 'h':
     time_step = time_step_value * 3600;
     break;
-  }
   default:
     report_unrecognized_option_value(time_option);
   }
-
   return time_step;
 }
