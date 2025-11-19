@@ -170,20 +170,24 @@ int compute_value_step(const struct Timeseries* timeseries, const int start) {
  * @param timeseries  The timeseries to update.
  * @param start       Index of the first known observation in the pair.
  * @param value_step  Linear increment per second for the value.
+ * @param time_step   The time step between generated observations in seconds.
  * @return            The number of observations generated and inserted.
  */
 int generate_observations(struct Timeseries* timeseries, const int start,
-                          const int value_step) {
+                          const int value_step, const int time_step) {
   const int first_offset = timeseries->offsets[start];
   const int first_value = timeseries->values[start];
   const int next_offset = timeseries->offsets[start + 1];
-  const int nmemb = next_offset - first_offset - 1;
+  int nbr_generated = 0;
 
-  for (int i = 1; i <= nmemb; ++i) {
-    timeseries_add_observation(timeseries, first_offset + i,
-                               first_value + i * value_step);
+  const int start_multiple = ((first_offset / time_step) + 1) * time_step;
+  for (int offset = start_multiple; offset < next_offset; offset += time_step) {
+    const int delta = offset - first_offset;
+    const int value = first_value + delta * value_step;
+    timeseries_add_observation(timeseries, offset, value);
+    nbr_generated++;
   }
-  return nmemb;
+  return nbr_generated;
 }
 
 // Functions
@@ -252,12 +256,15 @@ void timeseries_print_observation(const struct Timeseries* timeseries,
 
 void timeseries_print_observations(const struct Timeseries* timeseries,
                                    const size_t time_step) {
-  for (size_t i = 0; i < timeseries->size; i += time_step) {
-    timeseries_print_observation(timeseries, i);
+  for (size_t i = 0; i < timeseries->size; ++i) {
+    if ((timeseries->offsets[i] % (int)time_step) == 0) {
+      timeseries_print_observation(timeseries, i);
+    }
   }
 }
 
-void timeseries_interpolate_values(struct Timeseries* timeseries) {
+void timeseries_interpolate_values(struct Timeseries* timeseries,
+                                   const size_t time_step) {
   int value_step = 0;
   int nbr_obs_generated = 0;
   int j = 0;
@@ -267,7 +274,8 @@ void timeseries_interpolate_values(struct Timeseries* timeseries) {
 
   for (size_t i = 1; i <= nbr_observations - 1; ++i) {
     value_step = compute_value_step(timeseries, j);
-    nbr_obs_generated = generate_observations(timeseries, j, value_step);
+    nbr_obs_generated = generate_observations(timeseries, j, value_step,
+                                              (int)time_step);
     j += nbr_obs_generated + 1;
   }
 }

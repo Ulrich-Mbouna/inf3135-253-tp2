@@ -74,11 +74,11 @@ void run_interpolate(const char* time_option) {
   struct Timeseries timeseries;
   size_t time_step;
   timeseries_initialize_from_stdin(&timeseries);
-  timeseries_interpolate_values(&timeseries);
   if (time_option != NULL)
     time_step = timeseries_compute_time_step(time_option);
   else
     time_step = 1;
+  timeseries_interpolate_values(&timeseries, time_step);
   timeseries_print_observations(&timeseries, time_step);
   timeseries_delete(&timeseries);
 }

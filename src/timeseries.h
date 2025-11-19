@@ -116,9 +116,11 @@ void timeseries_print_observations(const struct Timeseries* timeseries,
  * - O(n + k), where n is the number of initial observations and k the number of
  *   generated observations.
  *
- * @param timeseries  The timeseries to update in place.éé;
+ * @param timeseries  The timeseries to update in place.
+ * @param time_step  The time step between generated observations in seconds.
  */
-void timeseries_interpolate_values(struct Timeseries* timeseries);
+void timeseries_interpolate_values(struct Timeseries* timeseries,
+                                   size_t time_step);
 
 void report_unrecognized_subcommand_option(char* option);
 /**
