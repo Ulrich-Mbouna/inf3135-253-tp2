@@ -95,11 +95,11 @@ Plus spécifiquement:
   correspondant à la valeur observée
 
 Une représentation graphique de la série temporelle ci-haut est disponible dans
-le fichier PNG suivant:
+le fichier PNG suivant : 
 ![Une série temporelle de 6 observations](doc/timeseries.png)
 
 Plus généralement, pour être valide, un flux de texte doit respecter les
-contraintes suivantes:
+contraintes suivantes :
 
 1. La première ligne du texte doit contenir une horodate valide respectant le
    format `AAAA-mm-JJTHH:MM:SS`
@@ -213,3 +213,68 @@ Size: 6
 Duration: 172800
 Amplitude: 40
 ```
+
+## Gestion des arguments supplementaires
+
+Si des arguments supplémentaires sont fournis aux sous-commandes `describe`, `help` ou `show`, un message d'erreur est affiché sur la sortie d'erreur (`stderr`) et le programme se termine avec un code de sortie non nul:
+
+```
+$ bin/tempo help a b < examples/6.ts
+error: too many arguments to 'help' subcommand
+$ echo $?
+1
+```
+
+```
+$ bin/tempo show a < examples/2.ts
+error: too many arguments to 'show' subcommand
+$ echo $?
+1
+```
+
+## Auteur
+
+Mbouna Songwa Ulrich Stanislas (MBOU23309701)
+
+## Dépendances de l'application
+
+Pour la réalisation et le bon fonctionnement de ce projet, les dépendances
+suivantes ont été utilisées :
+
+- **GCC (GNU Compiler Collection)** : Un compilateur C utilisé pour compiler
+  le code source du projet. [Lien officiel](https://gcc.gnu.org/)
+- **Make** : Un outil d'automatisation de la compilation qui utilise le
+  fichier `Makefile` pour gérer le processus de construction du projet.
+  [Lien officiel](https://www.gnu.org/software/make/)
+- **Bats (Bash Automated Testing System)** : Un framework de test pour
+  Bash qui permet d'écrire et d'exécuter des tests automatisés pour le
+  programme. [Lien officiel](https://github.com/bats-core/bats-core)
+
+## Références
+
+Dans l'optique de se documenter sur certaines structures de donnée et leurs
+spécifications, les références suivantes ont été utilisées :
+
+- [The C Programming Language - Brian W. Kernighan and Dennis M. Ritchie](https://www.amazon.com/C-Programming-Language-2nd/dp/0131103628)
+- [C Standard Library - cplusplus.com](http://www.cplusplus.com/reference/clibrary/)
+- [C Programming - GeeksforGeeks](https://www.geeksforgeeks.org/c-programming-language/)
+- [C Programming Language - Tutorialspoint](https://www.tutorialspoint.com/cprogramming/index.htm)
+- [ChatGPT - OpenAI](https://chat.openai.com/) Pour des questions spécifiques
+  sur la syntaxe du langage C et des exemples d'utilisation.
+
+## État du projet
+
+Indiquez toutes les tâches qui ont été complétés en insérant un `X` entre les
+crochets. Si une tâche n'a pas été complétée, expliquez pourquoi.
+
+- [x] Le nom du dépôt GitLab est exactement `inf3135-253-tp2`
+- [x] L'URL du dépôt GitLab est exactement (remplacer `utilisateur` par votre
+      nom identifiant GitLab)
+      `https://gitlab.info.uqam.ca/utilisateur/inf3135-253-tp2`
+- [x] Les utilisateurs `blondin_al` et `guite-vinet.julien` ont accès au projet
+      en mode _Maintainer_
+- [x] Le dépôt GitLab est un _fork_ du gabarit fourni
+- [x] Le dépôt GitLab est privé
+- [x] Le dépôt contient au moins un fichier `.gitignore`
+- [x] Les sections incomplètes de ce fichier (`README.md`) ont été complétées
+- [x] Toutes les fonctions du fichier `tempo.c` sont documentées (_docstring_)
