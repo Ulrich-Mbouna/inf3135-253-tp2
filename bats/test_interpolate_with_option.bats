@@ -25,18 +25,18 @@ setup() {
 @test "test interpolate with invalid time step exits with error" {
   run tempo interpolate -s 3x <"$examples_dir/3_10s.ts"
   assert_failure
-  assert_output --partial "error: unrecognized option value '3x' for -s/--step"
+  assert_output "error: unrecognized option value '3x' for -s/--step"
 }
 
 @test "test interpolate with zero time step exits with error" {
   run tempo interpolate -s 0s <"$examples_dir/3_10s.ts"
   assert_failure
-  assert_output --partial "error: unrecognized option value '0s' for -s/--step"
+  assert_output "error: unrecognized option value '0s' for -s/--step"
 }
 @test "test interpolate with negative time step exits with error" {
   run tempo interpolate -s -5s <"$examples_dir/3_10s.ts"
   assert_failure
-  assert_output --partial "error: unrecognized option value '-5s' for -s/--step"
+  assert_output "error: unrecognized option value '-5s' for -s/--step"
 }
 
 @test "test interpolate with option -s 1m works" {
@@ -75,19 +75,19 @@ setup() {
 @test "test interpolate with bad option exits with error" {
   run tempo interpolate --stepp 2s <"$examples_dir/3_10s.ts"
   assert_failure
-  assert_output --partial "error: unrecognized subcommand option '--stepp'"
+  assert_output "error: unrecognized subcommand option '--stepp'"
 }
 
 @test "test interpolate without integer in time step -s s exits with error" {
   run tempo interpolate -s s <"$examples_dir/3_10s.ts"
   assert_failure
-  assert_output --partial "error: unrecognized option value 's' for -s/--step"
+  assert_output "error: unrecognized option value 's' for -s/--step"
 }
 
 @test "test interpolate without unit in time step -s 10 exits with error" {
   run tempo interpolate -s 10 <"$examples_dir/3_10s.ts"
   assert_failure
-  assert_output --partial "error: unrecognized option value '10' for -s/--step"
+  assert_output "error: unrecognized option value '10' for -s/--step"
 }
 
 # Option --step

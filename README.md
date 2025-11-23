@@ -280,7 +280,7 @@ d'utilisation s'affiche sur la sortie standard:
 
 ```text
 $ bin/tempo help
-Usage: tempo SUBCOMMAND
+Usage: tempo SUBCOMMAND [[-s|--step] Nsmh]
 Displays information about a timeseries.
 
 SUBCOMMAND is mandatory and must take one of the following values:
@@ -308,6 +308,15 @@ A timeseries is a text stream that must satisfy the following syntax:
      where OFFSET is a positive integer indicating the number of seconds offset
                   with respect to the reference datetime and
            VALUE is an integer
+
+It's possible to pass options to the 'interpolate' subcommand in order to 
+control the time step :
+  -s, --step TIME_OPTION : sets the time step for printing observations after
+    interpolation. TIME_OPTION must be a string formed by an integer followed
+    by a unit N[smh], where the unit N is a strict positive integer and the 
+    unit is 's' for seconds, 'm' for minutes or 'h' for hours. For example, 
+    '10s' means a time step of 10 seconds, '5m' means a time step of 
+    5 minutes  and '2h' means a time step of 2 hours.
 ```
 
 ## La sous-commande `show`
@@ -350,7 +359,7 @@ série temporelle:
 * Son *amplitude* (*amplitude*): l'écart entre la plus grande valeur observée
   et la plus petite valeur observée
 
-Toujours avec l'exemple précédent:
+Toujours avec l'exemple précédent :
 
 ```
 $ bin/tempo describe < examples/6.ts
@@ -515,20 +524,6 @@ $ echo $?
 ``` 
 ## Auteur
 Mbouna Songwa Ulrich Stanislas (MBOU23309701)
-
-## Dépendances de l'application
-
-Pour la réalisation et le bon fonctionnement de ce projet, les dépendances
-suivantes ont été utilisées :
-
-- **GCC (GNU Compiler Collection)** : Un compilateur C utilisé pour compiler
-  le code source du projet. [Lien officiel](https://gcc.gnu.org/)
-- **Make** : Un outil d'automatisation de la compilation qui utilise le
-  fichier `Makefile` pour gérer le processus de construction du projet.
-  [Lien officiel](https://www.gnu.org/software/make/)
-- **Bats (Bash Automated Testing System)** : Un framework de test pour
-  Bash qui permet d'écrire et d'exécuter des tests automatisés pour le
-  programme. [Lien officiel](https://github.com/bats-core/bats-core)
 
 ## Références
 
