@@ -11,7 +11,7 @@ setup() {
 
 @test "tempo help shows the help" {
   run tempo help
-  assert_line --index 0 "Usage: tempo SUBCOMMAND"
+  assert_line --index 0 "Usage: tempo SUBCOMMAND [[-s|--step] Nsmh]"
   assert_line --index 1 "Displays information about a timeseries."
 }
 
