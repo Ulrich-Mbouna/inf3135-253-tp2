@@ -91,8 +91,7 @@ void report_unrecognized_subcommand(const char* subcommand) {
  * @param nbr_args   The total number of arguments received by the program
  * (typically `argc`).
  * @param subcommand The subcommand being processed (typically `argv[1]`),
- * used to
- *                   contextualize the error message.
+ * used to contextualize the error message.
  *
  * Side effects:
  *  - Writes to `stderr` on error.
@@ -119,8 +118,8 @@ void check_additional_args(const int nbr_args, const char* subcommand) {
  * 0 otherwise
  */
 int is_subcmd_without_option(const char* subcommand) {
-    return strcmp(subcommand, "describe") == 0 || strcmp(subcommand, "help") ==
-        0
+    return strcmp(subcommand, "describe") == 0
+        || strcmp(subcommand, "help") == 0
         || strcmp(subcommand, "show") == 0;
 }
 

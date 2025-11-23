@@ -2,28 +2,28 @@
 
 L'application `tempo` sert à manipuler des [séries
 temporelles](https://fr.wikipedia.org/wiki/S%C3%A9rie_temporelle) (aussi
-appelées *séries chronologiques*), c'est-à-dire « une suite de valeurs
+appelées _séries chronologiques_), c'est-à-dire « une suite de valeurs
 numériques représentant l'évolution d'une quantité spécifique dans le temps ».
 
 ## Dépendances
 
 Afin de construire l'application, il faut avoir installé les éléments suivants:
 
-* [GCC](https://gcc.gnu.org/): le compilateur C de GNU. Celui-ci peut être
+- [GCC](https://gcc.gnu.org/): le compilateur C de GNU. Celui-ci peut être
   installé à l'aide d'un gestionnaire de paquets
-* [Make](https://www.gnu.org/software/make/): un outil en ligne de commande
+- [Make](https://www.gnu.org/software/make/): un outil en ligne de commande
   facilitant la mise en place de tâches automatiques. Cet outil peut aussi être
   installé à l'aide d'un gestionnaire de paquets.
 
 L'application dépend aussi des éléments suivants, qui sont livrés dans le dépôt afin de faciliter l'installation:
 
-* [Bats](https://github.com/bats-core/bats-core): une suite d'application
+- [Bats](https://github.com/bats-core/bats-core): une suite d'application
   facilitant la mise en place de tests unitaires shell. Il n'est pas nécessaire
   d'installer Bats, qui est livré avec ce dépôt dans le répertoire `bats`
 
 ## Installation
 
-### Construction (*build*)
+### Construction (_build_)
 
 Une fois les dépendances installées, on peut compiler l'application `tempo`
 à l'aide de la commande `make`:
@@ -55,10 +55,10 @@ Un rapport Bats est alors affiché sur la sortie standard.
 
 ## Mise en contexte
 
-Une *horodate* est un instant donné (en anglais, *timestamp*) et une *valeur*
+Une _horodate_ est un instant donné (en anglais, _timestamp_) et une _valeur_
 est une quantité quelconque qu'on associe à cette horodate. Une paire $`(t,
 v)`$, où $`t`$ est une horodate et $`v`$ une valeur, est donc appelée une
-*observation*. Une *série temporelle* peut donc être vue comme un ensemble
+_observation_. Une _série temporelle_ peut donc être vue comme un ensemble
 d'observations. L'application `tempo` lit une série temporelle $`T`$ sur
 l'entrée standard (`stdin`), puis affiche sur la sortie standard (`stdout`)
 différentes informations sur $`T`$.
@@ -78,24 +78,24 @@ observations:
 
 Plus spécifiquement:
 
-* La première ligne du flux (`2025-09-01T00:00:00`) indique l'horodate de
+- La première ligne du flux (`2025-09-01T00:00:00`) indique l'horodate de
   référence de la série temporelle au format `AAAA-mm-JJTHH:MM:SS`. Ce format
   est notamment reconnu par les standards
   [ISO8601](https://en.wikipedia.org/wiki/ISO_8601) et
   [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339)
-* Les lignes suivantes du flux de texte contiennent les observations, une
+- Les lignes suivantes du flux de texte contiennent les observations, une
   observation par ligne
-* Une observation est une ligne contenant deux valeurs, séparées par une ou
+- Une observation est une ligne contenant deux valeurs, séparées par une ou
   plusieurs espaces (par exemple, `28800 40`)
-* La première valeur d'une observation (par exemple `28800`) est un entier
+- La première valeur d'une observation (par exemple `28800`) est un entier
   positif ou nul correspondant au décalage (en secondes) du moment où
   l'observation est effectuée par rapport à l'horodate de référence
   (`2025-09-01T00:00:00`)
-* La seconde valeur d'une observation (par exemple `40`) est un entier
+- La seconde valeur d'une observation (par exemple `40`) est un entier
   correspondant à la valeur observée
 
 Une représentation graphique de la série temporelle ci-haut est disponible dans
-le fichier PNG suivant : 
+le fichier PNG suivant :
 ![Une série temporelle de 6 observations](doc/timeseries.png)
 
 Plus généralement, pour être valide, un flux de texte doit respecter les
@@ -108,11 +108,11 @@ contraintes suivantes :
    étendue (ERE)
    `OFFSET[:blank:]*VALUE[:blank:]*`,
    où
-    * `OFFSET` est un entier non négatif
-    * `VALUE` est un entier
-3. Un *entier* est une chaîne de caractères qui a une correspondance complète
+   - `OFFSET` est un entier non négatif
+   - `VALUE` est un entier
+3. Un _entier_ est une chaîne de caractères qui a une correspondance complète
    avec l'ERE `0|([-]?[1-9][0-9]*)`;
-4. Un *entier non négatif* est une chaîne de caractères qui a une
+4. Un _entier non négatif_ est une chaîne de caractères qui a une
    correspondance complète avec l'ERE `0|([1-9][0-9]*)`;
 
 Des exemples de séries temporelles valides (extension `.ts`) et invalides
@@ -120,7 +120,7 @@ Des exemples de séries temporelles valides (extension `.ts`) et invalides
 
 ## Utilisation
 
-L'application `tempo` utilise des *sous-commandes* afin de préciser
+L'application `tempo` utilise des _sous-commandes_ afin de préciser
 l'information qu'on souhaite afficher à propos d'une série temporelle. Pour le
 moment, trois sous-commandes sont supportées:
 
@@ -172,7 +172,7 @@ l'horodate de l'observation, suivie par la valeur observée, en utilisant une
 espace comme séparateur.
 
 Par exemple, si on reprend la série temporelle illustrée plus haut (voir fichier
-[`examples/6.ts`](examples/6.ts)), alors on obtient ceci:
+[`examples/6.ts`](examples/6.ts)), alors on obtient ceci :
 
 ```
 $ bin/tempo show < examples/6.ts
@@ -193,17 +193,17 @@ Chaque observation est donnée par une paire d'horodate et de valeur entière.
 La sous-commande `describe` affiche différentes informations à propos de la
 série temporelle:
 
-* Son *domaine* (*domain*): le plus petit intervalle temporel recouvrant toutes
+- Son _domaine_ (_domain_) : le plus petit intervalle temporel recouvrant toutes
   les horodates des observations
-* Son *codomaine* (*codomain*): le plus petit intervalle de valeurs recouvrant
+- Son _codomaine_ (_codomain_) : le plus petit intervalle de valeurs recouvrant
   toutes les valeurs des observations
-* Sa *taille* (*size*): le nombre d'observations qu'elle contient
-* Sa *durée* (*duration*): l'écart (en secondes) entre l'horodate de la
-  dernière observation et l'horodate de la première observation
-* Son *amplitude* (*amplitude*): l'écart entre la plus grande valeur observée
+- Sa _taille_ (_size_): le nombre d'observations qu'elle contient
+- Sa _durée_ (_duration_): l'écart (en secondes) entre l'horodate de la
+  dernière observation et l'horodate de la première observation.
+- Son _amplitude_ (_amplitude_): l'écart entre la plus grande valeur observée
   et la plus petite valeur observée
 
-Toujours avec l'exemple précédent:
+Toujours avec l'exemple précédent :
 
 ```
 $ bin/tempo describe < examples/6.ts
@@ -216,7 +216,9 @@ Amplitude: 40
 
 ## Gestion des arguments supplementaires
 
-Si des arguments supplémentaires sont fournis aux sous-commandes `describe`, `help` ou `show`, un message d'erreur est affiché sur la sortie d'erreur (`stderr`) et le programme se termine avec un code de sortie non nul:
+Si des arguments supplémentaires sont fournis aux sous-commandes `describe`, `help` ou `show`, un message d'erreur est affiché sur la sortie d'erreur (`stderr`) et le programme se termine avec un code de sortie non nul égal à `1`. Par exemple :
+
+### Sous-commande `help`
 
 ```
 $ bin/tempo help a b < examples/6.ts
@@ -225,6 +227,8 @@ $ echo $?
 1
 ```
 
+### Sous-commande `show`
+
 ```
 $ bin/tempo show a < examples/2.ts
 error: too many arguments to 'show' subcommand
@@ -232,23 +236,18 @@ $ echo $?
 1
 ```
 
+### Sous-commande `describe`
+
+```
+$ bin/tempo describe a b c < examples/4.ts
+error: too many arguments to 'describe' subcommand
+$ echo $?
+1
+```
+
 ## Auteur
 
 Mbouna Songwa Ulrich Stanislas (MBOU23309701)
-
-## Dépendances de l'application
-
-Pour la réalisation et le bon fonctionnement de ce projet, les dépendances
-suivantes ont été utilisées :
-
-- **GCC (GNU Compiler Collection)** : Un compilateur C utilisé pour compiler
-  le code source du projet. [Lien officiel](https://gcc.gnu.org/)
-- **Make** : Un outil d'automatisation de la compilation qui utilise le
-  fichier `Makefile` pour gérer le processus de construction du projet.
-  [Lien officiel](https://www.gnu.org/software/make/)
-- **Bats (Bash Automated Testing System)** : Un framework de test pour
-  Bash qui permet d'écrire et d'exécuter des tests automatisés pour le
-  programme. [Lien officiel](https://github.com/bats-core/bats-core)
 
 ## Références
 
