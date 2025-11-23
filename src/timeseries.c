@@ -16,7 +16,7 @@
 
 // Default Capacity of the Timeseries
 # define DEFAULT_CAPACITY 10
-#define OUT_OF_MEMORY_ERROR_MSG "error: out of memory (timeseries)"
+#define OUT_OF_MEMORY_ERROR_MSG "error: out of memory (timeseries)\n"
 #define OUT_OFF_MEMORY_ERROR_CODE 3
 
 // Help functions
@@ -61,6 +61,7 @@ int timeseries_offset_index(const struct Timeseries* timeseries,
   }
   return -1;
 }
+
 /**
  * Checks whether the timeseries has reached its current capacity.
  *
@@ -68,10 +69,10 @@ int timeseries_offset_index(const struct Timeseries* timeseries,
  * no additional observations can be added without resizing.
  *
  * @param timeseries  The timeseries to check.
- * @return            Non-zero (true) if the capacity is full; 0 (false) otherwise.
+ * @return            Non-zero (true) if the capacity is full; 0 (false)
+ *                    otherwise.
  */
-int is_capacity_full(const struct Timeseries* timeseries)
-{
+int is_capacity_full(const struct Timeseries* timeseries) {
   return timeseries->size == timeseries->capacity;
 }
 
@@ -86,23 +87,26 @@ int is_capacity_full(const struct Timeseries* timeseries)
  * Note: `reallocarray` checks for integer overflow in the multiplication
  * `nmemb * size` before performing the allocation.
  *
+ * @param timeseries  The timeseries whose memory is being reallocated.
  * @param ptr  Pointer to the memory block to resize (as used by
  *                    `reallocarray`).
  * @param nmemb       New number of elements to accommodate.
  * @param size        Size, in bytes, of a single element.
  * @return            A non-NULL pointer to the reallocated memory.
  */
-void* reallocate_dynamic_memory(void* ptr, const size_t nmemb, const size_t size)
-{
-  void *new_ptr = realloc(ptr, nmemb * size);
-  if (new_ptr == NULL)
-  {
+void* reallocate_dynamic_memory(struct Timeseries* timeseries, void* ptr,
+                                const size_t nmemb,
+                                const size_t size) {
+  void* new_ptr = realloc(ptr, nmemb * size);
+  if (new_ptr == NULL) {
+    timeseries_delete(timeseries);
     fprintf(stderr, OUT_OF_MEMORY_ERROR_MSG);
     exit(OUT_OFF_MEMORY_ERROR_CODE);
   }
 
   return new_ptr;
 }
+
 /**
  * Adds an observation to a timeseries
  *
@@ -114,19 +118,21 @@ void* reallocate_dynamic_memory(void* ptr, const size_t nmemb, const size_t size
  * @param value       The value of the observation
  */
 void timeseries_add_observation(struct Timeseries* timeseries,
-                                int offset,
-                                int value) {
-  if (is_capacity_full(timeseries))
-  {
-    int *ptr_offsets = timeseries->offsets;
-    int *ptr_values = timeseries->values;
-    size_t actual_capacity = timeseries->capacity;
-    timeseries->offsets = reallocate_dynamic_memory(ptr_offsets, 2 * actual_capacity,
-      sizeof(int) );
-    timeseries->values = reallocate_dynamic_memory(ptr_values, 2 * actual_capacity,
-      sizeof(int) );
+                                const int offset,
+                                const int value) {
+  if (is_capacity_full(timeseries)) {
+    int* ptr_offsets = timeseries->offsets;
+    int* ptr_values = timeseries->values;
+    const size_t new_capacity = 2 * timeseries->capacity;
+    timeseries->offsets = reallocate_dynamic_memory(timeseries, ptr_offsets,
+                                                    new_capacity,
+                                                    sizeof(int));
+    timeseries->values = reallocate_dynamic_memory(timeseries, ptr_values,
+                                                   new_capacity,
+                                                   sizeof(int));
+    timeseries->capacity = new_capacity;
   }
-  int idx = timeseries_offset_index(timeseries, offset);
+  const int idx = timeseries_offset_index(timeseries, offset);
   size_t i;
   if (idx == -1) {
     i = timeseries->size;
@@ -175,8 +181,9 @@ void timeseries_set_observations_from_stdin(struct Timeseries* timeseries) {
 void timeseries_set_last_datetime(struct Timeseries* timeseries) {
   int max_offset = 0;
   for (size_t i = 0; i < timeseries->size; ++i)
-    max_offset = timeseries->offsets[i] > max_offset ?
-      timeseries->offsets[i] : max_offset;
+    max_offset = timeseries->offsets[i] > max_offset
+                   ? timeseries->offsets[i]
+                   : max_offset;
   timeseries->last_datetime = datetime_copy(&timeseries->start_datetime);
   datetime_add_seconds(&timeseries->last_datetime, max_offset);
 }
@@ -198,11 +205,10 @@ void timeseries_set_last_datetime(struct Timeseries* timeseries) {
  * @param size   Size, in bytes, of a single element.
  * @return       A non-NULL pointer to the allocated memory.
  */
-void* allocate_dynamic_memory(const size_t nmemb, const size_t size)
-{
-  void *ptr = malloc(nmemb * size);
-  if (ptr == NULL)
-  {
+void* allocate_dynamic_memory(const size_t nmemb, const size_t size) {
+  void* ptr = malloc(nmemb * size);
+  if (ptr == NULL) {
+    free(ptr);
     fprintf(stderr, OUT_OF_MEMORY_ERROR_MSG);
     exit(OUT_OFF_MEMORY_ERROR_CODE);
   }
@@ -247,9 +253,10 @@ unsigned int timeseries_duration(const struct Timeseries* timeseries) {
 }
 
 unsigned int timeseries_amplitude(const struct Timeseries* timeseries) {
-  return timeseries->size == 0 ? 0
-    : (unsigned int)(timeseries_max_value(timeseries) -
-                     timeseries_min_value(timeseries));
+  return timeseries->size == 0
+           ? 0
+           : (unsigned int)(timeseries_max_value(timeseries) -
+             timeseries_min_value(timeseries));
 }
 
 void timeseries_print_stats(const struct Timeseries* timeseries) {
@@ -260,7 +267,7 @@ void timeseries_print_stats(const struct Timeseries* timeseries) {
     printf("Codomain: none\n");
   else
     printf("Codomain: [%d, %d]\n", timeseries_min_value(timeseries),
-                                   timeseries_max_value(timeseries));
+           timeseries_max_value(timeseries));
   printf("Size: %zu\n", timeseries->size);
   printf("Duration: %d\n", timeseries_duration(timeseries));
   printf("Amplitude: %d\n", timeseries_amplitude(timeseries));
@@ -271,7 +278,7 @@ void timeseries_print_observations(const struct Timeseries* timeseries) {
     struct Datetime datetime = datetime_copy(&timeseries->start_datetime);
     datetime_add_seconds(&datetime, timeseries->offsets[i]);
     printf("%s %d\n", datetime_to_rfc3339_string(&datetime),
-                      timeseries->values[i]);
+           timeseries->values[i]);
     datetime_delete(&datetime);
   }
 }

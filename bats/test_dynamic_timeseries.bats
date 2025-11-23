@@ -84,3 +84,17 @@ setup() {
 
   [ "$status"  -eq 0 ]
 }
+
+@test "tempo show with many capacity observations returns with errors" {
+  run tempo show < "$examples_dir/exceed_capacity_20_test.ts"
+  assert_line --index 0 "2025-09-01T09:00:00 10"
+  assert_line --index 1 "2025-09-01T10:00:00 12"
+  assert_line --index 2 "2025-09-01T11:00:00 14"
+  assert_line --index 3 "2025-09-01T12:00:00 16"
+  assert_line --index 4 "2025-09-01T13:00:00 18"
+  assert_line --index 5 "2025-09-01T14:00:00 20"
+  assert_line --index 6 "2025-09-01T15:00:00 22"
+  assert_line --index 7 "2025-09-01T16:00:00 24"
+
+  [ "$status"  -eq 0 ]
+}

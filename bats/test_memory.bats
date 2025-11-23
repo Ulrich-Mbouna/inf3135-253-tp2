@@ -4,7 +4,7 @@ setup() {
   root_dir="$(cd "$( dirname "$BATS_TEST_FILENAME" )/.." >/dev/null 2>&1 && pwd)"
   PATH="$root_dir/bin:$PATH"
   examples_dir="$root_dir/examples"
-  valgrind="valgrind --leak-check=full --error-exitcode=1"
+  valgrind="valgrind --leak-check=full --error-exitcode=1 --show-leak-kinds=all"
 }
 
 @test "tempo describe runs without memory problem" {
@@ -21,4 +21,7 @@ setup() {
 
 @test "tempo show runs without memory problem on nonempty timeseries" {
   $valgrind tempo show < "$examples_dir/6.ts"
+}
+@test "tempo show with 20 capacity observations runs without memory problem" {
+  $valgrind -s tempo show < "$examples_dir/exceed_capacity_20.ts"
 }
